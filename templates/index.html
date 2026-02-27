@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">New Courses Added 🔥</div>
+        <h1 class="hero-title">Unlock Your Potential with <span>OCMS</span></h1>
+        <p class="hero-subtitle">Learn from industry experts, master new skills, and advance your career with our
+            interactive online courses.</p>
+
+        <div class="hero-actions">
+            <a href="{% url 'courses' %}" class="btn btn-primary btn-lg">Explore Courses</a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'signup' %}" class="btn btn-secondary btn-lg">Get Started Free</a>
+            {% endif %}
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">50+</span><span class="stat-text">Courses</span></div>
+            <div class="stat"><span class="stat-num">10k+</span><span class="stat-text">Students</span></div>
+            <div class="stat"><span class="stat-num">4.8</span><span class="stat-text">Rating</span></div>
+        </div>
+    </div>
+    <div class="hero-image">
+        <!-- Abstract CSS Shapes for interactive visual appeal -->
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="glass-card">
+            <h3>Learn Anywhere</h3>
+            <p>Access your courses on any device, anytime.</p>
+            <div class="progress-bar">
+                <div class="progress" style="width: 75%"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Create an Account</h2>
+            <p>Join OCMS and start learning today!</p>
+        </div>
+
+        <form method="POST" action="{% url 'signup' %}" class="auth-form">
+            {% csrf_token %}
+
+            {% if error %}
+            <div class="alert alert-error">
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" name="full_name" id="full_name" placeholder="John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" placeholder="Create a password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+
+            <p class="auth-footer">Already have an account? <a href="{% url 'login' %}">Log in here</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

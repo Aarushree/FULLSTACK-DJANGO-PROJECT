@@ -1,0 +1,2 @@
+/* Back-compat copy of main css to keep any tools referencing this file working. */
+@import url('./css/style.css');

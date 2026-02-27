@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="courses-header">
+    <h2>Available Courses</h2>
+    <p>Discover courses tailored for your career goals.</p>
+</div>
+
+<div class="card-grid" id="courses">
+    <!-- Courses will be loaded here via JavaScript -->
+    <div class="loading-spinner"></div>
+</div>
+
+<script>
+    // Get CSRF token helper function for Django API View integrations
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Fetch courses from backend API
+    fetch("/api/courses/")
+        .then(res => res.json())
+        .then(data => {
+            let html = "";
+
+            if (data.results && data.results.length > 0) {
+                data.results.forEach(course => {
+                    html += `
+                    <div class="course-card">
+                        <div class="course-img-placeholder">
+                            <span>📚</span>
+                        </div>
+                        <div class="course-content">
+                            <h3>${course.title}</h3>
+                            <p>${course.description}</p>
+                            <button class="btn btn-primary btn-enroll" onclick="enroll(${course.id}, this)">Enroll Now</button>
+                        </div>
+                    </div>`;
+                });
+            } else {
+                html = "<p class='no-courses' style='grid-column: 1/-1; text-align:center;'>No courses available at the moment.</p>";
+            }
+
+            document.getElementById("courses").innerHTML = html;
+        })
+        .catch(err => {
+            document.getElementById("courses").innerHTML = "<p class='error-msg' style='grid-column: 1/-1; text-align:center;'>Failed to load courses. Make sure the server is running.</p>";
+        });
+
+    // Enroll function updated to use SessionAuth CSRF along with standard JWT fallback if needed
+    function enroll(courseId, btnElement) {
+        const token = localStorage.getItem("token");
+        const headers = {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken")
+        };
+
+        // Fallback for strict JWT setups
+        if (token) {
+            headers["Authorization"] = "Bearer " + token;
+        }
+
+        // Visual feedback
+        const ogText = btnElement.innerText;
+        btnElement.innerText = "Processing...";
+        btnElement.style.opacity = "0.7";
+
+        fetch("/api/enrollments/enroll/", {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify({ course: courseId })
+        })
+            .then(res => {
+                if (res.ok || res.status === 201 || res.status === 200) {
+                    btnElement.innerText = "Enrolled! 🎉";
+                    btnElement.style.background = "var(--success)";
+                    btnElement.style.opacity = "1";
+                } else {
+                    alert("Please log in to enroll in courses.");
+                    btnElement.innerText = ogText;
+                    btnElement.style.opacity = "1";
+                }
+            })
+            .catch(err => {
+                alert("An error occurred. Make sure you are logged in.");
+                btnElement.innerText = ogText;
+                btnElement.style.opacity = "1";
+            });
+    }
+</script>
+{% endblock %}
